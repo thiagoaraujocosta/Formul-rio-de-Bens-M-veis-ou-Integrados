@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Formulário de Bens Móveis ou Integrados - SISEM</title>
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:'Segoe UI',Arial,sans-serif;max-width:1000px;margin:0 auto;padding:24px;color:#222;background:#f6f6f4}
+  header{text-align:center;border-bottom:3px solid #0a4d68;padding-bottom:16px;margin-bottom:24px}
+  header h1{margin:0;color:#0a4d68;font-size:1.6em}
+  header p{margin:4px 0;color:#555}
+  h2{background:#0a4d68;color:#fff;padding:10px 14px;margin-top:32px;font-size:1.1em;border-radius:4px}
+  h3{color:#0a4d68;border-bottom:1px solid #cfd8dc;padding-bottom:4px;margin-top:24px;font-size:1em}
+  fieldset{border:1px solid #cfd8dc;border-radius:6px;margin:14px 0;padding:14px;background:#fff}
+  legend{font-weight:600;color:#0a4d68;padding:0 6px}
+  label{display:block;margin:8px 0 4px;font-weight:500;font-size:.95em}
+  input[type=text],input[type=email],input[type=url],input[type=number],input[type=tel],input[type=date],textarea,select{
+    width:100%;padding:8px;border:1px solid #b0bec5;border-radius:4px;font-family:inherit;font-size:.95em;background:#fafafa}
+  textarea{min-height:70px;resize:vertical}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0}
+  .opts label{display:inline-flex;align-items:center;gap:6px;font-weight:400;margin:2px 0}
+  .opts input{width:auto;margin:0}
+  .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .inline input{width:auto;flex:1;min-width:120px}
+  table.cons{width:100%;border-collapse:collapse;margin:8px 0}
+  table.cons th,table.cons td{border:1px solid #cfd8dc;padding:6px;text-align:center;font-size:.9em}
+  table.cons th{background:#eceff1}
+  table.cons td:first-child{text-align:left}
+  table.cons input{width:70px;padding:4px;text-align:center}
+  .actions{position:sticky;bottom:0;background:#fff;padding:14px;border-top:2px solid #0a4d68;margin-top:24px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  button{background:#0a4d68;color:#fff;border:0;padding:10px 20px;border-radius:4px;font-size:1em;cursor:pointer}
+  button.secondary{background:#607d8b}
+  button:hover{opacity:.9}
+  @media print{.actions{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<form id="diag">
+<header>
+  <h1>FORMULÁRIO DE BENS MÓVEIS OU INTEGRADOS</h1>
+  <p><strong>Diagnóstico de Patrimônio Cultural</strong></p>
+  <p>SISEM — 2026</p>
+</header>
+
+<h2>1. Ficha Técnica</h2>
+<fieldset>
+  <label>Denominação principal<input type="text" name="denominacao"></label>
+  <div class="row">
+    <div><label>Ficha N.<input type="text" name="ficha_n"></label></div>
+    <div><label>Outras fichas relacionadas<input type="text" name="fichas_relacionadas" placeholder="N. das fichas, separadas por vírgula"></label></div>
+  </div>
+
+  <label>Em quantos municípios incide o tombamento?</label>
+  <div class="opts">
+    <label><input type="radio" name="qtd_municipios" value="Um">Um</label>
+    <label><input type="radio" name="qtd_municipios" value="Mais de um">Mais de um</label>
+  </div>
+  <div class="row">
+    <div><label>Município
+      <input type="text" name="municipio" id="municipio" list="municipios-sp" autocomplete="off" placeholder="Digite para pesquisar...">
+      <datalist id="municipios-sp"></datalist>
+    </label></div>
+    <div><label>ID do Município (IBGE)<input type="text" name="municipio_id"></label></div>
+  </div>
+  <label>No caso de mais de um município, relacione abaixo<textarea name="municipios_outros"></textarea></label>
+
+  <div class="row">
+    <div><label>Região Administrativa<input type="text" name="regiao_adm"></label></div>
+    <div><label>Região Metropolitana<input type="text" name="regiao_metrop"></label></div>
+    <div><label>Data do relatório<input type="date" name="data_relatorio"></label></div>
+  </div>
+
+  <h3>Resolução/Decreto de Tombamento — Municipal</h3>
+  <div class="row">
+    <div><label>Tipo de instrumento
+      <select name="mun_tipo_instr">
+        <option value="">—</option><option>Decreto</option><option>Resolução</option><option>Lei</option><option>Portaria</option><option>Outro</option>
+      </select></label></div>
+    <div><label>Número<input type="text" name="mun_num"></label></div>
+    <div><label>Livro do Tombo<input type="text" name="mun_livro"></label></div>
+    <div><label>Página<input type="text" name="mun_pagina"></label></div>
+    <div><label>N. de inscrição<input type="text" name="mun_inscricao"></label></div>
+    <div><label>Ano<input type="text" name="mun_ano"></label></div>
+  </div>
+
+  <h3>Resolução/Decreto de Tombamento — Estadual</h3>
+  <div class="row">
+    <div><label>Tipo de instrumento
+      <select name="est_tipo_instr">
+        <option value="">—</option><option>Decreto</option><option>Resolução</option><option>Lei</option><option>Portaria</option><option>Outro</option>
+      </select></label></div>
+    <div><label>Número<input type="text" name="est_num"></label></div>
+    <div><label>Livro do Tombo<input type="text" name="est_livro"></label></div>
+    <div><label>Página<input type="text" name="est_pagina"></label></div>
+    <div><label>N. de inscrição<input type="text" name="est_inscricao"></label></div>
+    <div><label>Ano<input type="text" name="est_ano"></label></div>
+  </div>
+
+  <h3>Resolução/Decreto de Tombamento — Federal</h3>
+  <div class="row">
+    <div><label>Tipo de instrumento
+      <select name="fed_tipo_instr">
+        <option value="">—</option><option>Decreto</option><option>Resolução</option><option>Lei</option><option>Portaria</option><option>Outro</option>
+      </select></label></div>
+    <div><label>Número<input type="text" name="fed_num"></label></div>
+    <div><label>Livro do Tombo<input type="text" name="fed_livro"></label></div>
+    <div><label>Página<input type="text" name="fed_pagina"></label></div>
+    <div><label>N. de inscrição<input type="text" name="fed_inscricao"></label></div>
+    <div><label>Ano<input type="text" name="fed_ano"></label></div>
+  </div>
+
+  <label>Classificação</label>
+  <div class="opts">
+    <label><input type="checkbox" name="cls_movel">Bem móvel</label>
+    <label><input type="checkbox" name="cls_integrado">Bem integrado</label>
+    <label><input type="checkbox" name="cls_artistico">Acervo Artístico/Etnográfico/Arqueológico</label>
+    <label><input type="checkbox" name="cls_arquivistico">Acervo Arquivístico/Documental/Fotográfico/Audiovisual</label>
+  </div>
+
+  <div class="row">
+    <div><label>Ficha elaborada por<input type="text" name="ficha_elab"></label></div>
+    <div><label>Ficha revisada por<input type="text" name="ficha_revis"></label></div>
+    <div><label>Responsável técnico<input type="text" name="resp_tec"></label></div>
+    <div><label>Número profissional (CREA, CAU, outros)<input type="text" name="num_prof"></label></div>
+    <div><label>Formação profissional<input type="text" name="form_prof"></label></div>
+  </div>
+</fieldset>
+
+<h2>2. Dados de Identificação</h2>
+<fieldset>
+  <label>Outros nomes pelos quais o bem é conhecido<textarea name="outros_nomes"></textarea></label>
+
+  <h3>Localização</h3>
+  <div class="row">
+    <div><label>Endereço completo<input type="text" name="endereco"></label></div>
+    <div><label>Número<input type="text" name="num"></label></div>
+    <div><label><input type="checkbox" name="sem_numero" style="width:auto"> Sem número</label></div>
+    <div><label>Complemento<input type="text" name="complemento"></label></div>
+    <div><label>CEP<input type="text" name="cep" placeholder="00000-000"></label></div>
+    <div><label>Coordenadas GPS<input type="text" name="gps" placeholder="lat, lon"></label></div>
+  </div>
+
+  <h3>Contatos durante a vistoria</h3>
+  <div class="row">
+    <div><label>Contato 1 — Nome<input type="text" name="contato1_nome"></label></div>
+    <div><label>E-mail<input type="email" name="contato1_email"></label></div>
+    <div><label>Telefone<input type="tel" name="contato1_tel"></label></div>
+    <div><label>Contato 2 — Nome<input type="text" name="contato2_nome"></label></div>
+    <div><label>E-mail<input type="email" name="contato2_email"></label></div>
+    <div><label>Telefone<input type="tel" name="contato2_tel"></label></div>
+  </div>
+
+  <h3>Propriedade</h3>
+  <div class="opts">
+    <label><input type="radio" name="prop_tipo" value="Público">Público</label>
+    <label><input type="radio" name="prop_tipo" value="Privada/Eclesiástica">Privada/Eclesiástica</label>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" name="prop_municipal">Municipal</label>
+    <label><input type="checkbox" name="prop_estadual">Estadual</label>
+    <label><input type="checkbox" name="prop_federal">Federal</label>
+  </div>
+  <label>Nome do órgão público<input type="text" name="prop_orgao"></label>
+  <div class="opts">
+    <label><input type="radio" name="prop_priv" value="Único proprietário">Único proprietário</label>
+    <label><input type="radio" name="prop_priv" value="Múltiplos proprietários">Múltiplos proprietários</label>
+    <label><input type="radio" name="prop_priv" value="Proprietário desconhecido/Espólio">Proprietário desconhecido/Espólio</label>
+  </div>
+  <label>Nome(s) do(s) proprietário(s)<textarea name="prop_nomes"></textarea></label>
+
+  <h3>Lei de incentivo à cultura</h3>
+  <label>Há projeto aprovado por lei de incentivo à cultura?</label>
+  <div class="opts">
+    <label><input type="checkbox" name="lei_municipal">Lei Municipal</label>
+    <label><input type="checkbox" name="lei_estadual">Lei Estadual</label>
+    <label><input type="checkbox" name="lei_federal">Lei Federal</label>
+    <label><input type="checkbox" name="lei_outro">Outro</label>
+    <label><input type="checkbox" name="lei_nao">Não</label>
+  </div>
+  <div class="row">
+    <div><label>Número da Lei/Ano<input type="text" name="lei_num"></label></div>
+    <div><label>Nome da Lei<input type="text" name="lei_nome"></label></div>
+    <div><label>Vigência — de<input type="date" name="lei_de"></label></div>
+    <div><label>Vigência — até<input type="date" name="lei_ate"></label></div>
+  </div>
+
+  <label>Observações sobre os dados de identificação<textarea name="obs_identificacao"></textarea></label>
+</fieldset>
+
+<h2>3. Ações Culturais</h2>
+<fieldset>
+  <label>O bem já teve participação na Jornada Patrimonial?</label>
+  <div class="opts">
+    <label><input type="radio" name="jornada" value="Sim, Municipal">Sim, Municipal</label>
+    <label><input type="radio" name="jornada" value="Sim, Estadual">Sim, Estadual</label>
+    <label><input type="radio" name="jornada" value="Outros">Outros</label>
+    <label><input type="radio" name="jornada" value="Não">Não</label>
+    <label><input type="radio" name="jornada" value="Desconhecida">Informação desconhecida</label>
+  </div>
+
+  <label>Além da jornada, são ou já foram realizadas ações de difusão?</label>
+  <div class="opts">
+    <label><input type="radio" name="difusao" value="Sim, periodicamente">Sim, periodicamente</label>
+    <label><input type="radio" name="difusao" value="Sim, no passado">Sim, no passado</label>
+    <label><input type="radio" name="difusao" value="Não">Não</label>
+    <label><input type="radio" name="difusao" value="Desconhecida">Informação desconhecida</label>
+  </div>
+
+  <label>Meios:</label>
+  <div class="opts">
+    <label><input type="checkbox" name="meio_visitas">Visitas monitoradas</label>
+    <label><input type="checkbox" name="meio_filmes">Exibição de filmes</label>
+    <label><input type="checkbox" name="meio_sem">Seminários</label>
+    <label><input type="checkbox" name="meio_ofic">Oficinas</label>
+    <label><input type="checkbox" name="meio_pal">Palestras</label>
+    <label><input type="checkbox" name="meio_outros">Outros</label>
+  </div>
+  <label>Outros meios (especificar)<input type="text" name="meio_outros_esp"></label>
+
+  <label>Periodicidade</label>
+  <div class="opts">
+    <label><input type="radio" name="periodicidade" value="Anual">Anual</label>
+    <label><input type="radio" name="periodicidade" value="Semestral">Semestral</label>
+    <label><input type="radio" name="periodicidade" value="Mensal">Mensal</label>
+    <label><input type="radio" name="periodicidade" value="Semanal">Semanal</label>
+    <label><input type="radio" name="periodicidade" value="Outro">Outro</label>
+  </div>
+  <label>Outra periodicidade (especificar)<input type="text" name="periodicidade_esp"></label>
+
+  <div class="row">
+    <div><label>No passado — data<input type="date" name="passado_data"></label></div>
+    <div><label>Tema<input type="text" name="passado_tema"></label></div>
+  </div>
+
+  <label>Tem interesse em participar de redes temáticas de patrimônio cultural?</label>
+  <div class="opts">
+    <label><input type="radio" name="redes" value="Sim">Sim</label>
+    <label><input type="radio" name="redes" value="Não">Não</label>
+    <label><input type="radio" name="redes" value="Não sei">Não sei</label>
+  </div>
+</fieldset>
+
+<h2>4. Outras Proteções</h2>
+<fieldset>
+  <label>Outras proteções incidentes no bem:</label>
+  <div class="opts">
+    <label><input type="checkbox" name="prot_ambiental">Ambiental</label>
+    <label><input type="checkbox" name="prot_outros">Outros</label>
+  </div>
+  <div class="row">
+    <div><label>Tipo de instrução (Ambiental)<input type="text" name="prot_amb_tipo"></label></div>
+    <div><label>Número<input type="text" name="prot_amb_num"></label></div>
+    <div><label>Tipo de instrução (Outros)<input type="text" name="prot_out_tipo"></label></div>
+    <div><label>Nome e Número da Lei<input type="text" name="prot_out_num"></label></div>
+  </div>
+
+  <label>Possui bem móvel ou integrado?</label>
+  <div class="opts">
+    <label><input type="radio" name="possui_movel" value="Sim">Sim</label>
+    <label><input type="radio" name="possui_movel" value="Não">Não</label>
+  </div>
+
+  <label>Possui Área Envoltória?</label>
+  <div class="opts">
+    <label><input type="radio" name="envoltoria" value="Sim">Sim</label>
+    <label><input type="radio" name="envoltoria" value="Não">Não</label>
+  </div>
+  <div class="row">
+    <div><label>Raio da área de proteção<input type="text" name="envolt_raio"></label></div>
+    <div><label>Unidade
+      <select name="envolt_unidade"><option value="">—</option><option>metros</option><option>quilômetros</option></select>
+    </label></div>
+  </div>
+  <label>Perímetro (limites em texto)<textarea name="envolt_perimetro"></textarea></label>
+
+  <label>Está associado à manifestação cultural de bem imaterial registrado?</label>
+  <div class="opts">
+    <label><input type="radio" name="imaterial" value="Sim">Sim</label>
+    <label><input type="radio" name="imaterial" value="Não">Não</label>
+  </div>
+  <div class="row">
+    <div><label>Tipo de instrução<input type="text" name="imat_tipo"></label></div>
+    <div><label>Número<input type="text" name="imat_num"></label></div>
+    <div><label>Data<input type="date" name="imat_data"></label></div>
+  </div>
+
+  <label>Observações sobre os dados de proteção<textarea name="obs_protecao"></textarea></label>
+</fieldset>
+
+<h2>5. Caracterização do Bem Patrimonial</h2>
+<fieldset>
+  <label>Histórico<textarea name="historico" style="min-height:120px"></textarea></label>
+  <label>Descrição (materiais, composição, estilos)<textarea name="descricao" style="min-height:120px"></textarea></label>
+  <label>Localização específica (ex.: Forro da capela)<textarea name="loc_especifica"></textarea></label>
+  <label>Acondicionamento<textarea name="acondicionamento"></textarea></label>
+
+  <div class="row">
+    <div><label>Ano de construção/produção<input type="text" name="ano_producao"></label></div>
+    <div><label>Precisão do ano
+      <select name="ano_precisao"><option value="">—</option><option>Exato</option><option>Aproximado</option><option>Século</option><option>Desconhecido</option></select>
+    </label></div>
+  </div>
+
+  <label>Autor/Atribuição<input type="text" name="autor"></label>
+  <label><input type="checkbox" name="autor_desc" style="width:auto"> Autor desconhecido</label>
+  <label>Construtor/Produtor<input type="text" name="construtor"></label>
+  <label><input type="checkbox" name="constr_desc" style="width:auto"> Construtor desconhecido</label>
+
+  <label>Estilo Arquitetônico/Artístico</label>
+  <div class="opts">
+    <label><input type="checkbox" name="est_artdeco">Art Deco</label>
+    <label><input type="checkbox" name="est_artnouveau">Art Nouveau</label>
+    <label><input type="checkbox" name="est_barroco">Barroco</label>
+    <label><input type="checkbox" name="est_classico">Clássico</label>
+    <label><input type="checkbox" name="est_colonial">Colonial</label>
+    <label><input type="checkbox" name="est_ecletico">Eclético</label>
+    <label><input type="checkbox" name="est_modernismo">Modernismo</label>
+    <label><input type="checkbox" name="est_neoclassico">Neoclássico</label>
+    <label><input type="checkbox" name="est_outro">Outro</label>
+  </div>
+  <label>Outro estilo (especificar)<input type="text" name="est_outro_esp"></label>
+
+  <h3>Número de volumes/peças protegidas</h3>
+  <div class="row">
+    <div><label>Obras artísticas — esculturas<input type="number" name="qtd_esculturas"></label></div>
+    <div><label>Obras artísticas — telas<input type="number" name="qtd_telas"></label></div>
+    <div><label>Documentos (fotos, mapas, plantas)<input type="number" name="qtd_documentos"></label></div>
+    <div><label>Objetos (mobiliários, utilitários, maquinários)<input type="number" name="qtd_objetos"></label></div>
+    <div><label>Imagens<input type="number" name="qtd_imagens"></label></div>
+    <div><label><strong>Total</strong><input type="number" name="qtd_total"></label></div>
+  </div>
+
+  <h3>Dimensões do bem</h3>
+  <div class="row">
+    <div><label>Unidade
+      <select name="dim_unidade"><option value="">—</option><option>cm</option><option>m</option></select>
+    </label></div>
+    <div><label>Altura<input type="number" name="dim_altura" step="0.01"></label></div>
+    <div><label>Largura<input type="number" name="dim_largura" step="0.01"></label></div>
+    <div><label>Profundidade<input type="number" name="dim_profundidade" step="0.01"></label></div>
+    <div><label>Área construída (m²)<input type="number" name="dim_area" step="0.01"></label></div>
+    <div><label><input type="checkbox" name="dim_na" style="width:auto"> Não se aplica</label></div>
+  </div>
+
+  <label>Restrições de acesso</label>
+  <div class="opts">
+    <label><input type="checkbox" name="ac_publico_sm">Acesso público sem mediação</label>
+    <label><input type="checkbox" name="ac_publico_ct">Acesso público controlado</label>
+    <label><input type="checkbox" name="ac_restrito">Restrito a profissionais e técnicos</label>
+    <label><input type="checkbox" name="ac_outro">Outro</label>
+  </div>
+  <label>Outro (especificar)<input type="text" name="ac_outro_esp"></label>
+
+  <label>Estágio de organização</label>
+  <div class="opts">
+    <label><input type="radio" name="organizacao" value="Organizado">Organizado</label>
+    <label><input type="radio" name="organizacao" value="Parcialmente organizado">Parcialmente organizado</label>
+    <label><input type="radio" name="organizacao" value="Não organizado">Não organizado</label>
+    <label><input type="radio" name="organizacao" value="Não se aplica">Não se aplica</label>
+  </div>
+
+  <label>Temas</label>
+  <div class="opts">
+    <label><input type="checkbox" name="tema_admin">Administração Pública</label>
+    <label><input type="checkbox" name="tema_agric">Agricultura</label>
+    <label><input type="checkbox" name="tema_natural">Área Natural</label>
+    <label><input type="checkbox" name="tema_arqueo">Arqueologia</label>
+    <label><input type="checkbox" name="tema_saude">Assistência e/ou Saúde</label>
+    <label><input type="checkbox" name="tema_ct">Ciência e tecnologia</label>
+    <label><input type="checkbox" name="tema_cultura">Cultura e Lazer</label>
+    <label><input type="checkbox" name="tema_edu">Educação e Pesquisa</label>
+    <label><input type="checkbox" name="tema_ferrov">Ferroviário</label>
+    <label><input type="checkbox" name="tema_indust">Indústria</label>
+    <label><input type="checkbox" name="tema_infancia">Infância</label>
+    <label><input type="checkbox" name="tema_infra">Infraestrutura</label>
+    <label><input type="checkbox" name="tema_migra">Migração</label>
+    <label><input type="checkbox" name="tema_militar">Militar</label>
+    <label><input type="checkbox" name="tema_nucleo">Núcleo Histórico</label>
+    <label><input type="checkbox" name="tema_religioso">Religioso</label>
+    <label><input type="checkbox" name="tema_trabalho">Trabalho</label>
+    <label><input type="checkbox" name="tema_outros">Outros</label>
+  </div>
+  <label>Outros temas (especificar)<input type="text" name="tema_outros_esp"></label>
+
+  <label>Observações sobre a caracterização<textarea name="obs_caract"></textarea></label>
+</fieldset>
+
+<h2>6. Gerenciamento de Riscos</h2>
+<fieldset>
+  <label>Possui Auto de Vistoria do Corpo de Bombeiros (AVCB) vigente?</label>
+  <div class="opts">
+    <label><input type="radio" name="avcb" value="Sim">Sim</label>
+    <label><input type="radio" name="avcb" value="Não">Não</label>
+  </div>
+
+  <label>Há sistema de prevenção e combate a incêndio?</label>
+  <div class="opts">
+    <label><input type="radio" name="incendio" value="Sim e ativo">Sim e ativo</label>
+    <label><input type="radio" name="incendio" value="Sim, porém inativo/instalado parcialmente">Sim, porém inativo/instalado parcialmente</label>
+    <label><input type="radio" name="incendio" value="Não">Não</label>
+    <label><input type="radio" name="incendio" value="Desconhecida">Informação desconhecida</label>
+  </div>
+  <label>Observações sobre sistema de incêndio<textarea name="obs_incendio"></textarea></label>
+
+  <label>Tem plano de conservação preventiva ou similar?</label>
+  <div class="opts">
+    <label><input type="radio" name="plano_cons" value="Sim">Sim</label>
+    <label><input type="radio" name="plano_cons" value="Não">Não</label>
+    <label><input type="radio" name="plano_cons" value="Desconhecida">Informação desconhecida</label>
+  </div>
+  <label>Nome do responsável pela aplicação do plano<input type="text" name="plano_cons_resp"></label>
+
+  <label>Tem plano de contingência e risco?</label>
+  <div class="opts">
+    <label><input type="radio" name="plano_cont" value="Sim">Sim</label>
+    <label><input type="radio" name="plano_cont" value="Não">Não</label>
+  </div>
+
+  <h3>Intervenções e Restauro</h3>
+  <div class="opts">
+    <label><input type="checkbox" name="interv_municipal">Municipal</label>
+    <label><input type="checkbox" name="interv_estadual">Estadual</label>
+    <label><input type="checkbox" name="interv_federal">Federal</label>
+  </div>
+  <div class="row">
+    <div><label>Nome do órgão<input type="text" name="interv_orgao"></label></div>
+    <div><label>Identificação da aprovação (ex.: nº do processo)<input type="text" name="interv_processo"></label></div>
+  </div>
+  <label>Observações sobre intervenções e restauro<textarea name="obs_interv"></textarea></label>
+</fieldset>
+
+<h2>7. Diagnóstico de Conservação e Alteração</h2>
+<fieldset>
+  <h3>Análise geral do estado de conservação <small>(soma = 100%)</small></h3>
+  <table class="cons">
+    <tr><th>Estado</th><th>%</th></tr>
+    <tr><td>Ótimo (Não precisa de intervenção)</td><td><input type="number" min="0" max="100" name="cons_otimo"></td></tr>
+    <tr><td>Bom (Necessita limpeza)</td><td><input type="number" min="0" max="100" name="cons_bom"></td></tr>
+    <tr><td>Regular (Necessita manutenção)</td><td><input type="number" min="0" max="100" name="cons_regular"></td></tr>
+    <tr><td>Ruim (Precisa de restauração)</td><td><input type="number" min="0" max="100" name="cons_ruim"></td></tr>
+    <tr><td>Péssimo (Bem corre risco de desaparição)</td><td><input type="number" min="0" max="100" name="cons_pessimo"></td></tr>
+  </table>
+
+  <label>Análise do nível de alteração</label>
+  <div class="opts">
+    <label><input type="radio" name="alteracao" value="Inalterado">Inalterado</label>
+    <label><input type="radio" name="alteracao" value="Pouco Alterado">Pouco Alterado</label>
+    <label><input type="radio" name="alteracao" value="Muito Alterado">Muito Alterado</label>
+    <label><input type="radio" name="alteracao" value="Descaracterizado">Descaracterizado</label>
+  </div>
+
+  <label>Descrição do estado geral de conservação<textarea name="desc_cons"></textarea></label>
+  <label>Descrição do nível geral de alteração<textarea name="desc_alt"></textarea></label>
+
+  <h3>Análise do estado por elementos <small>(% por elemento, soma = 100%)</small></h3>
+  <table class="cons">
+    <tr><th>Elemento</th><th>Ótimo</th><th>Bom</th><th>Regular</th><th>Ruim</th><th>Péssimo</th></tr>
+    <tr><td>Estrutura do suporte</td>
+      <td><input type="number" name="el_estr_otimo"></td><td><input type="number" name="el_estr_bom"></td>
+      <td><input type="number" name="el_estr_reg"></td><td><input type="number" name="el_estr_ruim"></td><td><input type="number" name="el_estr_pes"></td></tr>
+    <tr><td>Suporte/interface</td>
+      <td><input type="number" name="el_sup_otimo"></td><td><input type="number" name="el_sup_bom"></td>
+      <td><input type="number" name="el_sup_reg"></td><td><input type="number" name="el_sup_ruim"></td><td><input type="number" name="el_sup_pes"></td></tr>
+    <tr><td>Base</td>
+      <td><input type="number" name="el_base_otimo"></td><td><input type="number" name="el_base_bom"></td>
+      <td><input type="number" name="el_base_reg"></td><td><input type="number" name="el_base_ruim"></td><td><input type="number" name="el_base_pes"></td></tr>
+    <tr><td>Corpo principal</td>
+      <td><input type="number" name="el_corpo_otimo"></td><td><input type="number" name="el_corpo_bom"></td>
+      <td><input type="number" name="el_corpo_reg"></td><td><input type="number" name="el_corpo_ruim"></td><td><input type="number" name="el_corpo_pes"></td></tr>
+    <tr><td>Camada pictórica</td>
+      <td><input type="number" name="el_pict_otimo"></td><td><input type="number" name="el_pict_bom"></td>
+      <td><input type="number" name="el_pict_reg"></td><td><input type="number" name="el_pict_ruim"></td><td><input type="number" name="el_pict_pes"></td></tr>
+    <tr><td>Camada protetiva</td>
+      <td><input type="number" name="el_prot_otimo"></td><td><input type="number" name="el_prot_bom"></td>
+      <td><input type="number" name="el_prot_reg"></td><td><input type="number" name="el_prot_ruim"></td><td><input type="number" name="el_prot_pes"></td></tr>
+    <tr><td>Outro</td>
+      <td><input type="number" name="el_outro_otimo"></td><td><input type="number" name="el_outro_bom"></td>
+      <td><input type="number" name="el_outro_reg"></td><td><input type="number" name="el_outro_ruim"></td><td><input type="number" name="el_outro_pes"></td></tr>
+  </table>
+  <label>Especificar "Outro"<input type="text" name="el_outro_esp"></label>
+
+  <label>Análise do nível de alteração (elementos)</label>
+  <div class="opts">
+    <label><input type="radio" name="alt_elem" value="Inalterado">Inalterado</label>
+    <label><input type="radio" name="alt_elem" value="Pouco Alterado">Pouco Alterado</label>
+    <label><input type="radio" name="alt_elem" value="Muito Alterado">Muito Alterado</label>
+    <label><input type="radio" name="alt_elem" value="Descaracterizado">Descaracterizado</label>
+  </div>
+
+  <label>Fatores de degradação<textarea name="fatores_degr"></textarea></label>
+  <label>Descrição do estado de conservação (elementos)<textarea name="desc_cons_el"></textarea></label>
+  <label>Descrição do nível de alteração (elementos)<textarea name="desc_alt_el"></textarea></label>
+
+  <h3>Instalações elétricas</h3>
+  <table class="cons">
+    <tr><th>Instalação</th><th>Ótimo</th><th>Bom</th><th>Regular</th><th>Ruim</th><th>Péssimo</th></tr>
+    <tr><td>Instalações elétricas</td>
+      <td><input type="number" name="inst_eletr_otimo"></td><td><input type="number" name="inst_eletr_bom"></td>
+      <td><input type="number" name="inst_eletr_reg"></td><td><input type="number" name="inst_eletr_ruim"></td><td><input type="number" name="inst_eletr_pes"></td></tr>
+  </table>
+  <label>Descrição das instalações elétricas e estado de conservação<textarea name="desc_eletr"></textarea></label>
+</fieldset>
+
+<h2>8. Diagnóstico da Ambiência</h2>
+<fieldset>
+  <label>Contexto em que está inserido o bem<textarea name="ambiencia" style="min-height:140px"
+    placeholder="Ex.: o bem encontra-se em igreja com acesso ao público; encontra-se em sala climatizada com acesso controlado..."></textarea></label>
+  <label>Observações sobre croquis e fotos do local<textarea name="ambiencia_obs"></textarea></label>
+</fieldset>
+
+<h2>9. Bibliografia</h2>
+<fieldset>
+  <label>Documentação conhecida (publicações, processos, artigos)<textarea name="bib_docs" style="min-height:100px"></textarea></label>
+  <label>Bibliografia consultada (ABNT)<textarea name="bib_consultada" style="min-height:120px"></textarea></label>
+</fieldset>
+
+<div class="actions">
+  <button type="button" id="btnSave" onclick="saveToSheets()">💾 Salvar na planilha</button>
+  <button type="button" class="secondary" onclick="saveXLSX()">Gerar XLS</button>
+  <button type="button" class="secondary" onclick="window.print()">Gerar PDF</button>
+  <button type="reset" class="secondary">Limpar</button>
+  <span id="saveStatus" role="status" aria-live="polite" style="display:none;align-items:center;gap:8px;font-size:.9em;padding:6px 12px;border-radius:4px"></span>
+</div>
+
+</form>
+
+<script>
+function collectData(){
+  const f = document.getElementById('diag');
+  const data = {};
+  new FormData(f).forEach((v,k)=>{
+    if(data[k]!==undefined){data[k]=[].concat(data[k],v)} else {data[k]=v}
+  });
+  f.querySelectorAll('input[type=checkbox]').forEach(c=>{
+    if(!(c.name in data)) data[c.name]='Não';
+    else if(data[c.name]==='on') data[c.name]='Sim';
+  });
+  return data;
+}
+
+function saveXLSX(){
+  const data = collectData();
+  const rows = [['Campo','Resposta']];
+  Object.entries(data).forEach(([k,v])=>{
+    if(v!=='' && v!==undefined && v!==null) rows.push([k, Array.isArray(v)?v.join(', '):String(v)]);
+  });
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, 'Respostas');
+  XLSX.writeFile(wb, 'bens-moveis-integrados.xlsx');
+}
+
+// === Salvar na planilha do Google Sheets ===
+// CONFIGURE AQUI: cole a URL do seu Apps Script Web App (doPost) quando criada.
+const GOOGLE_SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbwblEH_EUs2iAQM2FHJ3xkcJWQt4bqThB50_hPBxlypRBG3xzI0nAA6HPvsrAVhB32yAQ/exec';
+
+async function saveToSheets(){
+  const btn = document.getElementById('btnSave');
+  const st = document.getElementById('saveStatus');
+  const setStatus = (kind,msg)=>{
+    st.style.display='inline-flex';
+    if(kind==='loading'){st.style.background='#eceff1';st.style.color='#37474f';st.textContent='⏳ Enviando...';}
+    else if(kind==='ok'){st.style.background='#e8f5e9';st.style.color='#1b5e20';st.innerHTML='✅ Enviado com sucesso <button type="button" onclick="saveToSheets()" style="margin-left:8px;background:#1b5e20;color:#fff;border:0;padding:4px 10px;border-radius:3px;cursor:pointer;font-size:.85em">Reenviar</button>';}
+    else if(kind==='err'){st.style.background='#ffebee';st.style.color='#b71c1c';st.innerHTML=`❌ Erro: ${msg} <button type="button" onclick="saveToSheets()" style="margin-left:8px;background:#b71c1c;color:#fff;border:0;padding:4px 10px;border-radius:3px;cursor:pointer;font-size:.85em">Tentar novamente</button>`;}
+    else if(kind==='warn'){st.style.background='#fff8e1';st.style.color='#7a4f01';st.textContent='⚠️ '+msg;}
+  };
+  if(!GOOGLE_SHEETS_WEBHOOK){
+    setStatus('warn','Planilha do Google Sheets ainda não configurada (defina GOOGLE_SHEETS_WEBHOOK).');
+    return;
+  }
+  const payload = {
+    submittedAt: new Date().toISOString(),
+    source: 'formulario-bens-moveis-integrados.html',
+    data: collectData()
+  };
+  btn.disabled = true; setStatus('loading');
+  try{
+    await fetch(GOOGLE_SHEETS_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    setStatus('ok');
+  }catch(err){
+    console.error(err); setStatus('err', err.message||'fa557lha de rede');
+  }finally{ btn.disabled = false; }
+}
+
+// === Autocomplete de Município (IBGE - SP) ===
+(function loadMunicipios(){
+  const CACHE_KEY='ibge-mun-sp';
+  const dl = document.getElementById('municipios-sp');
+  if(!dl) return;
+  const fill = (list)=>{ dl.innerHTML = list.map(n=>`<option value="${n.replace(/"/g,'&quot;')}">`).join(''); };
+  try{ const cached = JSON.parse(localStorage.getItem(CACHE_KEY)||'null'); if(cached && cached.length) fill(cached); }catch(e){}
+  fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/SP/municipios')
+    .then(r=>r.json())
+    .then(arr=>{
+      const names = arr.map(m=>m.nome).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+      fill(names);
+      try{ localStorage.setItem(CACHE_KEY, JSON.stringify(names)); }catch(e){}
+    })
+    .catch(err=>console.warn('Falha ao carregar municípios IBGE:',err));
+})();
+
+// Auto-save
+const form = document.getElementById('diag');
+const STORAGE_KEY='form-bens-moveis-2026';
+try{
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+  Object.entries(saved).forEach(([k,v])=>{
+    const els = form.querySelectorAll(`[name="${k}"]`);
+    els.forEach(el=>{
+      if(el.type==='checkbox'||el.type==='radio'){if(el.value===v||v===true||(Array.isArray(v)&&v.includes(el.value))) el.checked=true}
+      else el.value=v;
+    });
+  });
+}catch(e){}
+form.addEventListener('input',()=>{
+  const d={}; new FormData(form).forEach((v,k)=>{d[k]=d[k]?[].concat(d[k],v):v});
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(d));
+});
+</script>
+</body>
+</html>
